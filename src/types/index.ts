@@ -92,6 +92,7 @@ export type AppAction =
   | { type: "REMOVE_FROM_CART"; payload: { cartId: string } }
   | { type: "CLEAR_CART" }
   | { type: "ADD_ADDRESS"; payload: Address }
+  | { type: "EDIT_PROFILE"; payload: { name: string; email: string } }
   | { type: "PLACE_ORDER"; payload: Order };
 
 // UI Component Props Types

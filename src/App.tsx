@@ -14,7 +14,7 @@ const App: React.FC = () => {
           <main>
             <AppRoutes />
           </main>
-          <Toaster position="top-right" />
+          <Toaster position="bottom-left" />
         </div>
       </AppProvider>
     </BrowserRouter>

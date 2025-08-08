@@ -68,6 +68,25 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         },
       };
 
+    case "EDIT_PROFILE":
+      return {
+        ...state,
+        user: {
+          ...state.user,
+          name: action.payload.name,
+          email: action.payload.email,
+        },
+      };
+
+    case "PLACE_ORDER":
+      return {
+        ...state,
+        user: {
+          ...state.user,
+          orders: [...state.user.orders, action.payload],
+        },
+      };
+
     default:
       return state;
   }

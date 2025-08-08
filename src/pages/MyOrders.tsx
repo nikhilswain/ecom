@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Package, Clock, Truck, CheckCircle, XCircle } from "lucide-react";
 import { useAppContext } from "../hooks/useAppContext";
 import type { Order, OrderItem } from "../types";
@@ -151,6 +151,10 @@ const OrderCard: React.FC<{ order: Order }> = ({ order }) => (
 const MyOrders: React.FC = () => {
   const { state } = useAppContext();
   const orders = state.user.orders || [];
+
+  useEffect(() => {
+    document.title = "My Orders - TechStore";
+  }, []);
 
   if (orders.length === 0) {
     return (

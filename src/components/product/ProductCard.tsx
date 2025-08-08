@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Package, Plus, Check } from "lucide-react";
 import type { Product } from "../../types";
 import { useAppContext } from "../../hooks/useAppContext";
-import { Card, Button, Select } from "../ui";
+import { Card, Button } from "../ui";
 
 interface ProductCardProps {
   product: Product;
@@ -52,32 +52,65 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           {product.name}
         </h3>
 
-        <p className="text-2xl font-bold text-blue-600 mb-4">
+        <p className="text-2xl font-bold text-blue-600 mb-3">
           ${product.price}
         </p>
 
+        {/* Category and Rating */}
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs text-gray-500 uppercase tracking-wide">
+            {product.category}
+          </span>
+          <div className="flex items-center space-x-1">
+            <span className="text-sm text-yellow-500">★</span>
+            <span className="text-sm text-gray-600">
+              {product.rating} ({product.reviewCount})
+            </span>
+          </div>
+        </div>
+
+        {/* Variant Selection */}
         <div className="mb-4">
-          <Select
-            label="Variant"
-            value={selectedVariant.id}
-            onChange={(e) => {
-              const variant = product.variants.find(
-                (v) => v.id === parseInt(e.target.value)
-              );
-              if (variant) {
-                setSelectedVariant(variant);
-              }
-            }}
-          >
+          <p className="text-sm font-medium text-gray-700 mb-2">
+            {product.variants[0].name.includes("GB") ||
+            product.variants[0].name.includes("TB")
+              ? "Storage:"
+              : product.variants[0].name.includes("mm")
+              ? "Size:"
+              : product.variants[0].name.includes("MX")
+              ? "Switch Type:"
+              : "Variant:"}{" "}
+            {selectedVariant.name}
+          </p>
+          <div className="flex flex-wrap gap-2">
             {product.variants.map((variant) => (
-              <option key={variant.id} value={variant.id}>
-                {variant.name}{" "}
-                {variant.stock === 0
-                  ? "(Out of Stock)"
-                  : `(${variant.stock} left)`}
-              </option>
+              <button
+                key={variant.id}
+                onClick={() => setSelectedVariant(variant)}
+                disabled={variant.stock === 0}
+                className={`px-3 py-2 text-sm border rounded-md transition-all duration-200 ${
+                  selectedVariant.id === variant.id
+                    ? "border-blue-500 bg-blue-50 text-blue-700 ring-1 ring-blue-500"
+                    : variant.stock === 0
+                    ? "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
+                    : "border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50"
+                }`}
+              >
+                <div className="flex flex-col items-center">
+                  <span className="font-medium">{variant.name}</span>
+                  {variant.stock === 0 ? (
+                    <span className="text-xs text-red-500">Out of stock</span>
+                  ) : variant.stock < 5 ? (
+                    <span className="text-xs text-orange-500">
+                      {variant.stock} left
+                    </span>
+                  ) : (
+                    <span className="text-xs text-green-600">In stock</span>
+                  )}
+                </div>
+              </button>
             ))}
-          </Select>
+          </div>
         </div>
 
         <Button

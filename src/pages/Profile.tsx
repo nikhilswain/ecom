@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { ArrowLeft, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -10,6 +10,16 @@ export const Profile: React.FC = () => {
   const { state, dispatch } = useAppContext();
   const navigate = useNavigate();
   const [showAddAddress, setShowAddAddress] = useState(false);
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [editedUser, setEditedUser] = useState({
+    name: state.user.name,
+    email: state.user.email,
+  });
+
+  useEffect(() => {
+    document.title = "Profile - TechStore";
+  }, []);
+
   const [newAddress, setNewAddress] = useState<Omit<Address, "id">>({
     type: "Home",
     street: "",
@@ -71,17 +81,61 @@ export const Profile: React.FC = () => {
           <div className="space-y-4">
             <Input
               label="Full Name"
-              value={state.user.name}
-              readOnly
-              className="bg-gray-50"
+              value={isEditingProfile ? editedUser.name : state.user.name}
+              onChange={(e) =>
+                isEditingProfile &&
+                setEditedUser({ ...editedUser, name: e.target.value })
+              }
+              readOnly={!isEditingProfile}
+              className={!isEditingProfile ? "bg-gray-50" : ""}
             />
             <Input
               label="Email"
-              value={state.user.email}
-              readOnly
-              className="bg-gray-50"
+              value={isEditingProfile ? editedUser.email : state.user.email}
+              onChange={(e) =>
+                isEditingProfile &&
+                setEditedUser({ ...editedUser, email: e.target.value })
+              }
+              readOnly={!isEditingProfile}
+              className={!isEditingProfile ? "bg-gray-50" : ""}
             />
-            <Button variant="secondary">Edit Profile</Button>
+            <div className="flex space-x-2">
+              {!isEditingProfile ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => setIsEditingProfile(true)}
+                >
+                  Edit Profile
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    onClick={() => {
+                      dispatch({
+                        type: "EDIT_PROFILE",
+                        payload: editedUser,
+                      });
+                      setIsEditingProfile(false);
+                      toast.success("Profile updated successfully! ✅");
+                    }}
+                  >
+                    Save Changes
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setEditedUser({
+                        name: state.user.name,
+                        email: state.user.email,
+                      });
+                      setIsEditingProfile(false);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
         </Card>
 

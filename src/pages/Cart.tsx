@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   ShoppingCart,
   Plus,
@@ -16,6 +16,15 @@ export const Cart: React.FC = () => {
   const { state, dispatch } = useAppContext();
   const navigate = useNavigate();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState(
+    state.user.addresses.find((addr) => addr.isDefault)?.id ||
+      state.user.addresses[0]?.id ||
+      null
+  );
+
+  useEffect(() => {
+    document.title = "Shopping Cart - TechStore";
+  }, []);
 
   const updateQuantity = (cartId: string, newQuantity: number) => {
     dispatch({
@@ -42,10 +51,45 @@ export const Cart: React.FC = () => {
   const handleCheckout = () => {
     setIsCheckingOut(true);
     setTimeout(() => {
+      // Create a new order
+      const newOrder = {
+        id: `ORD-${Date.now()}`,
+        orderDate: new Date().toISOString(),
+        status: "shipped" as const,
+        subtotal: subtotal,
+        tax: tax,
+        shipping: shipping,
+        total: total,
+        estimatedDelivery: new Date(
+          Date.now() + 7 * 24 * 60 * 60 * 1000
+        ).toISOString(), // 7 days from now
+        shippingAddress:
+          state.user.addresses.find((addr) => addr.id === selectedAddressId) ||
+          state.user.addresses[0],
+        items: state.cart.map((cartItem) => {
+          const product = state.products.find((p) => p.id === cartItem.id);
+          const variant = product?.variants.find(
+            (v) => v.id === cartItem.variantId
+          );
+          return {
+            productId: cartItem.id,
+            id: cartItem.id,
+            name: cartItem.name,
+            price: cartItem.price,
+            image: cartItem.image,
+            quantity: cartItem.quantity,
+            variantId: cartItem.variantId,
+            variantName: variant?.name || cartItem.variantName,
+          };
+        }),
+      };
+
+      // Dispatch the order
+      dispatch({ type: "PLACE_ORDER", payload: newOrder });
       dispatch({ type: "CLEAR_CART" });
       setIsCheckingOut(false);
       toast.success("Order placed successfully! 🎉");
-      navigate("/");
+      navigate("/orders");
     }, 2000);
   };
 
@@ -59,7 +103,9 @@ export const Cart: React.FC = () => {
         <p className="text-gray-600 mb-6">
           Add some amazing products to get started!
         </p>
-        <Button onClick={() => navigate("/")}>Continue Shopping</Button>
+        <Button className="mx-auto" onClick={() => navigate("/")}>
+          Continue Shopping
+        </Button>
       </div>
     );
   }
@@ -167,27 +213,78 @@ export const Cart: React.FC = () => {
               </div>
             </div>
 
+            {/* Shipping Address Selection */}
+            {state.user.addresses.length > 1 && (
+              <div className="mb-4 p-3 bg-gray-50 rounded-lg">
+                <h3 className="text-sm font-semibold mb-2">Shipping Address</h3>
+                <div className="space-y-2">
+                  {state.user.addresses.map((address) => (
+                    <label
+                      key={address.id}
+                      className="flex items-start space-x-3 cursor-pointer"
+                    >
+                      <input
+                        type="radio"
+                        name="shippingAddress"
+                        value={address.id}
+                        checked={selectedAddressId === address.id}
+                        onChange={() => setSelectedAddressId(address.id)}
+                        className="mt-1"
+                      />
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2">
+                          <span className="text-sm font-medium">
+                            {address.type}
+                          </span>
+                          {address.isDefault && (
+                            <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                              Default
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-gray-600">
+                          {address.street}, {address.city}, {address.state}{" "}
+                          {address.zip}
+                        </p>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {subtotal < 100 && (
               <p className="text-sm text-gray-600 mb-4">
                 Add ${(100 - subtotal).toFixed(2)} more for free shipping!
               </p>
             )}
 
-            <Button
-              onClick={handleCheckout}
-              disabled={isCheckingOut}
-              className="w-full"
-              size="lg"
-            >
-              {isCheckingOut ? (
-                "Processing..."
-              ) : (
-                <>
-                  <CreditCard className="h-4 w-4" />
-                  Checkout
-                </>
-              )}
-            </Button>
+            <div className="space-y-3">
+              <Button
+                onClick={() => navigate("/")}
+                variant="ghost"
+                className="w-full"
+                size="lg"
+              >
+                Continue Shopping
+              </Button>
+
+              <Button
+                onClick={handleCheckout}
+                disabled={isCheckingOut}
+                className="w-full"
+                size="lg"
+              >
+                {isCheckingOut ? (
+                  "Processing..."
+                ) : (
+                  <>
+                    <CreditCard className="h-4 w-4" />
+                    Checkout
+                  </>
+                )}
+              </Button>
+            </div>
           </Card>
         </div>
       </div>
